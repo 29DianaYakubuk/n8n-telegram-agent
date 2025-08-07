@@ -1,0 +1,286 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "65211f84-0f64-4cdb-a59f-a76d7340c9a1",
+      "name": "Telegram Trigger",
+      "webhookId": "f6d216e5-b016-4290-b5e7-f7c207181a0e",
+      "credentials": {
+        "telegramApi": {
+          "id": "MYrOATff4OqGEvEX",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').first().json.message.text }}",
+        "options": {
+          "systemMessage": "you output must be an array with max 3 sentences."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d0f6e300-572b-4042-9f44-a4022d3c8d7e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        224
+      ],
+      "id": "04b8dc73-7063-47f9-8437-250e97f39c38",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "pngeQxQhxcr3v7lH",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        0
+      ],
+      "id": "82b009a6-7f80-41fe-90d4-680f98fb025a",
+      "name": "Send a text message",
+      "webhookId": "1b9a4811-5018-4897-b320-5dd77161d45e",
+      "credentials": {
+        "telegramApi": {
+          "id": "MYrOATff4OqGEvEX",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "56ac1ca7-ab2f-4d80-bf41-93ca9274bcfa",
+      "name": "Send a chat action",
+      "webhookId": "1b9a4811-5018-4897-b320-5dd77161d45e",
+      "credentials": {
+        "telegramApi": {
+          "id": "MYrOATff4OqGEvEX",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "1d7f02b8-c254-4e2c-a7a8-1bb0ac400603",
+      "name": "Wait",
+      "webhookId": "ec6712c1-748d-445b-8c8c-ef478734c284"
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiAnswerRaw = $('AI Agent').first().json.output;\nlet parsed;\ntry {\n  parsed = JSON.parse(aiAnswerRaw);\n} catch (e) {\n  throw new Error('Output is not valid JSON');\n}\nif (!Array.isArray(parsed)) {\n  throw new Error('Parsed output is not an array');\n}\nif (!parsed.every(item => typeof item ==='string')) {\n  throw new Error('Not all items in the array are string');\n  \n}\nreturn parsed.map(text => ({json: {text}}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "628b997d-7528-4c2b-ac16-b41412bb6812",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "collectionName": "botMemory",
+        "databaseName": "botMemory",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
+      "typeVersion": 1,
+      "position": [
+        384,
+        224
+      ],
+      "id": "750402ba-178d-4c56-b0b2-b0b025389d54",
+      "name": "MongoDB Chat Memory",
+      "credentials": {
+        "mongoDb": {
+          "id": "5oW2wWLFvtHoqoPn",
+          "name": "Bot memory"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 173844601,
+          "message": {
+            "message_id": 14,
+            "from": {
+              "id": 6702087179,
+              "is_bot": false,
+              "first_name": "Dziyana",
+              "last_name": "Yakubuk",
+              "username": "Dziyana_Yakubuk",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 6702087179,
+              "first_name": "Dziyana",
+              "last_name": "Yakubuk",
+              "username": "Dziyana_Yakubuk",
+              "type": "private"
+            },
+            "date": 1754523612,
+            "text": "Как мне лучше добраться в Нью Йорк из Майами"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Send a chat action": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e1e2d962-72e9-4415-896b-d9b135d8e6f0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "528a6004ba921dfd13f09b249b3b7333e795b8a232d9b37677344827a35c6c57"
+  },
+  "id": "vYbM9o2stGE9VTdH",
+  "tags": []
+}
